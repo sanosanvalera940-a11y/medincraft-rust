@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Apply MEDINCRAFT branding and launcher additions to the pinned Amethyst checkout."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1] / "upstream"
+
+def edit(path, old, new):
+    p = ROOT / path
+    s = p.read_text(encoding="utf-8")
+    if new in s:
+        return
+    if old not in s:
+        raise SystemExit(f"Patch anchor not found in {path}: {old[:90]!r}")
+    p.write_text(s.replace(old, new, 1), encoding="utf-8")
+
+# Keep Amethyst/Pojav's existing engine, installers, authentication and mod support.
+p = ROOT / "app_pojavlauncher/build.gradle"
+s = p.read_text(encoding="utf-8")
+s = s.replace('applicationId "org.angelauramc.amethyst"', 'applicationId "com.medincraft.launcher"')
+s = s.replace('"org.angelauramc.amethyst.debug"', '"com.medincraft.launcher.debug"')
+s = s.replace('"org.angelauramc.amethyst.scoped.gamefolder.debug"', '"com.medincraft.launcher.scoped.gamefolder.debug"')
+s = s.replace('"org.angelauramc.amethyst.scoped.controlfolder.debug"', '"com.medincraft.launcher.scoped.controlfolder.debug"')
+s = s.replace('"org.angelauramc.amethyst.scoped.gamefolder"', '"com.medincraft.launcher.scoped.gamefolder"')
+s = s.replace('"org.angelauramc.amethyst.scoped.controlfolder"', '"com.medincraft.launcher.scoped.controlfolder"')
+s = s.replace('"Amethyst (Debug)"', '"MEDINCRAFT (Debug)"')
+s = s.replace('"Amethyst"', '"MEDINCRAFT"')
+p.write_text(s, encoding="utf-8")
+
+# Expose the currently selected Microsoft account to the skin uploader.
+edit(
+    "app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/LauncherActivity.java",
+    "    private NotificationManager mNotificationManager;\n",
+    "    private NotificationManager mNotificationManager;\n\n"
+    "    public net.kdt.pojavlaunch.value.MinecraftAccount getSelectedMinecraftAccount() {\n"
+    "        return mAccountSpinner == null ? null : mAccountSpinner.getSelectedAccount();\n"
+    "    }\n"
+)
+
+# Add a native skin picker/upload action to the existing launcher menu.
+edit(
+    "app_pojavlauncher/src/main/res/layout/fragment_launcher.xml",
+    '''\t\t\t<com.kdt.mcgui.LauncherMenuButton
+\t\t\t\tandroid:id="@+id/share_logs_button"''',
+    '''\t\t\t<com.kdt.mcgui.LauncherMenuButton
+\t\t\t\tandroid:id="@+id/skin_button"
+\t\t\t\tstyle="@style/LauncherMenuButton.Universal"
+\t\t\t\tandroid:layout_width="match_parent"
+\t\t\t\tandroid:drawableStart="@drawable/ic_edit_profile"
+\t\t\t\tandroid:text="Change Minecraft skin"
+\t\t\t\tapp:layout_constraintTop_toBottomOf="@id/install_jar_button" />
+
+\t\t\t<com.kdt.mcgui.LauncherMenuButton
+\t\t\t\tandroid:id="@+id/share_logs_button"'''
+)
+# Reposition the following rows after the inserted skin button.
+p = ROOT / "app_pojavlauncher/src/main/res/layout/fragment_launcher.xml"
+s = p.read_text(encoding="utf-8")
+s = s.replace('app:layout_constraintTop_toBottomOf="@id/install_jar_button" />\n\n\t\t\t<com.kdt.mcgui.LauncherMenuButton\n\t\t\t\tandroid:id="@+id/open_files_button"',
+              'app:layout_constraintTop_toBottomOf="@id/skin_button" />\n\n\t\t\t<com.kdt.mcgui.LauncherMenuButton\n\t\t\t\tandroid:id="@+id/open_files_button"', 1)
+s = s.replace('app:layout_constraintTop_toBottomOf="@id/share_logs_button" />',
+              'app:layout_constraintTop_toBottomOf="@id/share_logs_button" />', 1)
+p.write_text(s, encoding="utf-8")
+
+# Wire file selection and official Minecraft Services skin upload.
+edit(
+    "app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFragment.java",
+    "import android.content.Intent;\n",
+    "import android.content.Intent;\n"
+    "import android.graphics.Bitmap;\n"
+    "import android.graphics.BitmapFactory;\n"
+    "import android.net.Uri;\n"
+    "import android.widget.Toast;\n"
+    "import androidx.activity.result.ActivityResultLauncher;\n"
+    "import androidx.activity.result.contract.ActivityResultContracts;\n"
+    "import net.kdt.pojavlaunch.LauncherActivity;\n"
+    "import net.kdt.pojavlaunch.value.MinecraftAccount;\n"
+    "import java.io.ByteArrayOutputStream;\n"
+    "import java.io.DataOutputStream;\n"
+    "import java.io.InputStream;\n"
+    "import java.net.HttpURLConnection;\n"
+    "import java.net.URL;\n"
+)
+edit(
+    "app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFragment.java",
+    "    private mcVersionSpinner mVersionSpinner;\n",
+    "    private mcVersionSpinner mVersionSpinner;\n"
+    "    private final ActivityResultLauncher<String> skinPicker = registerForActivityResult(\n"
+    "            new ActivityResultContracts.GetContent(), this::uploadSelectedSkin);\n"
+)
+edit(
+    "app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFragment.java",
+    "        Button mInstallJarButton = view.findViewById(R.id.install_jar_button);\n",
+    "        Button mInstallJarButton = view.findViewById(R.id.install_jar_button);\n"
+    "        Button mSkinButton = view.findViewById(R.id.skin_button);\n"
+)
+edit(
+    "app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFragment.java",
+    "        mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));\n",
+    "        mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));\n"
+    "        mSkinButton.setOnClickListener(v -> {\n"
+    "            MinecraftAccount account = ((LauncherActivity) requireActivity()).getSelectedMinecraftAccount();\n"
+    "            if (account == null || account.isLocal() || !account.isMicrosoft || \"0\".equals(account.accessToken)) {\n"
+    "                Toast.makeText(requireContext(), \"Sign in with your Microsoft account first\", Toast.LENGTH_LONG).show();\n"
+    "            } else {\n"
+    "                skinPicker.launch(\"image/png\");\n"
+    "            }\n"
+    "        });\n"
+)
+edit(
+    "app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFragment.java",
+    "    private File getCurrentProfileDirectory() {\n",
+    """    private void uploadSelectedSkin(Uri uri) {
+        if (uri == null || !isAdded()) return;
+        MinecraftAccount account = ((LauncherActivity) requireActivity()).getSelectedMinecraftAccount();
+        if (account == null || account.isLocal() || !account.isMicrosoft || "0".equals(account.accessToken)) {
+            Toast.makeText(requireContext(), "A valid Microsoft account is required", Toast.LENGTH_LONG).show();
+            return;
+        }
+        final String token = account.accessToken;
+        final android.content.Context appContext = requireContext().getApplicationContext();
+        new Thread(() -> {
+            HttpURLConnection connection = null;
+            try {
+                Bitmap bitmap;
+                try (InputStream input = appContext.getContentResolver().openInputStream(uri)) {
+                    if (input == null) throw new IllegalArgumentException("Cannot read selected image");
+                    bitmap = BitmapFactory.decodeStream(input);
+                }
+                if (bitmap == null || !((bitmap.getWidth() == 64 && (bitmap.getHeight() == 64 || bitmap.getHeight() == 32))
+                        || (bitmap.getWidth() == 128 && bitmap.getHeight() == 128))) {
+                    throw new IllegalArgumentException("Skin must be a PNG sized 64x64, 64x32 or 128x128");
+                }
+                ByteArrayOutputStream png = new ByteArrayOutputStream();
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, png);
+                bitmap.recycle();
+                byte[] image = png.toByteArray();
+                String boundary = "----MEDINCRAFT" + System.currentTimeMillis();
+                connection = (HttpURLConnection) new URL("https://api.minecraftservices.com/minecraft/profile/skins").openConnection();
+                connection.setRequestMethod("POST");
+                connection.setConnectTimeout(20000);
+                connection.setReadTimeout(30000);
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Authorization", "Bearer " + token);
+                connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
+                try (DataOutputStream out = new DataOutputStream(connection.getOutputStream())) {
+                    out.writeBytes("--" + boundary + "\\r\\n");
+                    out.writeBytes("Content-Disposition: form-data; name=\\"variant\\"\\r\\n\\r\\nclassic\\r\\n");
+                    out.writeBytes("--" + boundary + "\\r\\n");
+                    out.writeBytes("Content-Disposition: form-data; name=\\"file\\"; filename=\\"skin.png\\"\\r\\n");
+                    out.writeBytes("Content-Type: image/png\\r\\n\\r\\n");
+                    out.write(image);
+                    out.writeBytes("\\r\\n--" + boundary + "--\\r\\n");
+                    out.flush();
+                }
+                int code = connection.getResponseCode();
+                if (code < 200 || code >= 300) {
+                    InputStream error = connection.getErrorStream();
+                    String detail = "";
+                    if (error != null) {
+                        ByteArrayOutputStream body = new ByteArrayOutputStream();
+                        byte[] buffer = new byte[2048];
+                        int count;
+                        while ((count = error.read(buffer)) != -1) body.write(buffer, 0, count);
+                        detail = body.toString("UTF-8");
+                    }
+                    throw new IOException("Minecraft Services returned HTTP " + code + " " + detail);
+                }
+                requireActivity().runOnUiThread(() ->
+                        Toast.makeText(requireContext(), "Minecraft skin updated", Toast.LENGTH_LONG).show());
+            } catch (Exception error) {
+                if (isAdded()) requireActivity().runOnUiThread(() ->
+                        Toast.makeText(requireContext(), "Skin upload failed: " + error.getMessage(), Toast.LENGTH_LONG).show());
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }, "MEDINCRAFT-SkinUpload").start();
+    }
+
+    private File getCurrentProfileDirectory() {
+"""
+)
+print("MEDINCRAFT upstream patches applied")
