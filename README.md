@@ -1,22 +1,45 @@
 # MEDINCRAFT
 
-**MEDINCRAFT** — Android launcher project for Minecraft: Java Edition.
+**MEDINCRAFT** is a branded Android launcher for Minecraft: Java Edition, built on the open-source Amethyst Android runtime (the PojavLauncher successor).
 
-The target is a native Android APK that can install Java Edition versions from inside the launcher, start the game on-device, manage mods and change the player's skin. The compatibility base will be the open-source PojavLauncher / Amethyst Android runtime stack, not a newly invented block-game engine.
+## What is in this repository
 
-## Project status
+- `upstream/` is a pinned Git submodule containing the full Amethyst Android launcher/runtime source.
+- The launcher retains upstream Java Edition version installation, Microsoft sign-in, game launch, touch controls, graphics settings and supported mod-loader/modpack workflows.
+- `tools/brand_upstream.py` applies MEDINCRAFT package branding, launcher icon and an in-launcher Minecraft skin upload action.
+- `.github/workflows/medincraft-apk.yml` builds a debug APK on GitHub Actions and uploads it as the `MEDINCRAFT-Android-debug` artifact.
 
-The current `main` branch is an early Kotlin + Rust JNI shell. It is **not yet a playable launcher**. The actual Java runtime, LWJGL/graphics bridge, version installer, Microsoft authentication and game launch integration still need to be brought in and tested.
+Clone with submodules:
 
-See [`docs/PORTING_PLAN.md`](docs/PORTING_PLAN.md) for the architecture, feature requirements, upstream references, licensing notes and staged implementation plan.
+```bash
+git clone --recurse-submodules https://github.com/sanosanvalera940-a11y/medincraft-rust.git
+```
 
-## Build
+If already cloned:
 
-The GitHub Actions workflow currently builds only the starter shell. A successful APK artifact from that workflow does not mean Minecraft Java Edition is included or playable.
+```bash
+git submodule update --init --recursive
+```
 
-## Upstream and licenses
+## Build APK
 
-- [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher) (LGPL-3.0; archived)
-- [Amethyst Android](https://github.com/AngelAuraMC/Amethyst-Android) (PojavLauncher successor; LGPL-3.0)
+Open **Actions → MEDINCRAFT Android APK**, choose **Run workflow**, and download the `MEDINCRAFT-Android-debug` artifact when the job succeeds. Pushes affecting the workflow, tools or submodule configuration also start a build.
 
-All upstream license notices and dependency licenses must be preserved when integrating code. Minecraft game files are not bundled; users must obtain them through official Minecraft services.
+The APK is an unsigned-for-store debug build, intended for testing and direct installation. A successful CI build confirms compilation and packaging, not that every Android device/GPU can run every Minecraft version. Test game download, Microsoft sign-in and game launch on a real device before calling a release stable.
+
+## Launcher features
+
+The upstream runtime supplies version selection and installation, Microsoft authentication, game execution, touch controls, renderer settings, local JAR installation and supported mod-loader/modpack flows. MEDINCRAFT adds its own app ID/name/icon and an in-launcher skin upload to the official Minecraft Services profile endpoint for signed-in Microsoft accounts.
+
+Supported mod loaders and Minecraft versions depend on the upstream runtime and the selected game version. Skin upload requires ownership of Minecraft Java Edition and a valid online Microsoft account. The current skin uploader accepts standard PNG skin dimensions and uploads the classic model.
+
+## Licensing and game files
+
+Amethyst Android is licensed under **LGPL-3.0**. Its source is tracked as a submodule, preserving its upstream history and license file. Keep all upstream notices and dependency licenses when distributing builds; publish modifications to LGPL-covered components as required by the license.
+
+MEDINCRAFT does not bundle proprietary Minecraft game files. Users sign in with their own Microsoft account and download game files through the launcher from official services. MEDINCRAFT is an independent community project and is not affiliated with Mojang or Microsoft.
+
+## Upstream
+
+- [Amethyst Android](https://github.com/AngelAuraMC/Amethyst-Android)
+- [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher)
