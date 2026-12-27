@@ -208,3 +208,68 @@ edit(
 """
 )
 print("MEDINCRAFT upstream patches applied")
+
+# MEDINCRAFT home screen: keep the upstream launch and profile controls.
+layout = ROOT / "app_pojavlauncher/src/main/res/layout/fragment_launcher.xml"
+layout.write_text("""<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+ xmlns:android="http://schemas.android.com/apk/res/android"
+ xmlns:app="http://schemas.android.com/apk/res-auto"
+ android:id="@+id/fragment_menu_main"
+ android:layout_width="match_parent" android:layout_height="match_parent"
+ android:background="#0B1424">
+ <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+  app:layout_constraintTop_toTopOf="parent"
+  app:layout_constraintBottom_toTopOf="@id/mc_version_spinner">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:orientation="vertical" android:padding="16dp">
+   <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:text="MEDINCRAFT" android:textSize="32sp" android:textStyle="bold"
+    android:textColor="#00E5CC" android:paddingTop="12dp"/>
+   <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:text="JAVA  /  MOBILE LAUNCHER" android:textColor="#A9B9CC"
+    android:textSize="12sp" android:paddingBottom="24dp"/>
+   <com.kdt.mcgui.LauncherMenuButton android:id="@+id/skin_button"
+    style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent"
+    android:drawableStart="@drawable/ic_edit_profile" android:text="Скины"/>
+   <com.kdt.mcgui.LauncherMenuButton android:id="@+id/custom_control_button"
+    style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent"
+    android:drawableStart="@drawable/ic_menu_custom_controls" android:text="Управление"/>
+   <com.kdt.mcgui.LauncherMenuButton android:id="@+id/install_jar_button"
+    style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent"
+    android:drawableStart="@drawable/ic_menu_install_jar" android:text="Установить мод / JAR"/>
+   <com.kdt.mcgui.LauncherMenuButton android:id="@+id/open_files_button"
+    style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent"
+    android:drawableStart="@drawable/ic_folder" android:text="Папка игры"/>
+   <com.kdt.mcgui.LauncherMenuButton android:id="@+id/share_logs_button"
+    style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent"
+    android:drawableStart="@android:drawable/ic_menu_share" android:text="Журнал"/>
+   <com.kdt.mcgui.LauncherMenuButton android:id="@+id/news_button"
+    style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent"
+    android:drawableStart="@drawable/ic_menu_news" android:text="Справка"/>
+   <com.kdt.mcgui.LauncherMenuButton android:id="@+id/discord_button"
+    style="@style/LauncherMenuButton.Universal" android:layout_width="match_parent"
+    android:drawableStart="@drawable/ic_discord" android:text="Discord"/>
+  </LinearLayout>
+ </ScrollView>
+ <com.kdt.mcgui.mcVersionSpinner android:id="@+id/mc_version_spinner"
+  android:layout_width="0dp" android:layout_height="@dimen/_52sdp"
+  android:background="@android:color/transparent" android:drawableEnd="@drawable/spinner_arrow"
+  app:drawableEndSize="@dimen/padding_heavy" app:drawableStartIntegerScaling="true"
+  app:drawableStartSize="@dimen/_36sdp" app:drawableEndPadding="@dimen/_1sdp"
+  app:layout_constraintBottom_toTopOf="@id/play_button"
+  app:layout_constraintEnd_toStartOf="@id/edit_profile_button"
+  app:layout_constraintStart_toStartOf="parent"/>
+ <ImageButton android:id="@+id/edit_profile_button"
+  android:layout_width="@dimen/_52sdp" android:layout_height="@dimen/_52sdp"
+  android:background="?android:attr/selectableItemBackground" android:src="@drawable/ic_edit_profile"
+  android:contentDescription="Редактировать сборку"
+  app:layout_constraintBottom_toBottomOf="@id/mc_version_spinner"
+  app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="@id/mc_version_spinner"/>
+ <com.kdt.mcgui.MineButton android:id="@+id/play_button"
+  android:layout_width="match_parent" android:layout_height="@dimen/_62sdp"
+  android:layout_marginHorizontal="@dimen/_17sdp" android:layout_marginBottom="@dimen/_15sdp"
+  android:text="ИГРАТЬ" android:backgroundTint="#008F83"
+  app:layout_constraintBottom_toBottomOf="parent"/>
+</androidx.constraintlayout.widget.ConstraintLayout>
+""", encoding="utf-8")
