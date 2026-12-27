@@ -12,11 +12,11 @@ The pinned upstream source is in `.gitmodules` and the `upstream` gitlink. Updat
 - [x] Add a reproducible GitHub Actions Android debug APK workflow.
 - [x] Apply MEDINCRAFT application ID, app label and launcher icon during CI.
 - [x] Preserve upstream Microsoft sign-in, version installation, game launching, touch controls, renderer settings and supported mod-loader/modpack functionality.
-- [x] Add a native image picker and upload action for Minecraft Java skins using the signed-in Microsoft account's Minecraft Services access token.
+- [x] Add a native image picker, Classic/Slim model choice and upload action for Minecraft Java skins using the signed-in Microsoft account's Minecraft Services access token.
 - [ ] Run and inspect the branded APK on physical Android devices.
 - [ ] Verify vanilla install/launch across supported versions and GPU renderers.
 - [ ] Exercise Fabric/Forge and modpack flows on compatible versions.
-- [ ] Add slim/classic skin model selection, skin preview and post-upload refresh.
+- [ ] Add skin preview and post-upload refresh.
 - [ ] Add release signing and publish a versioned GitHub Release after device testing.
 
 ## Existing launcher capabilities inherited from upstream
