@@ -106,6 +106,7 @@ edit(
     "app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFragment.java",
     "    private mcVersionSpinner mVersionSpinner;\n",
     "    private mcVersionSpinner mVersionSpinner;\n"
+    "    private String selectedSkinVariant = \"classic\";\n"
     "    private final ActivityResultLauncher<String> skinPicker = registerForActivityResult(\n"
     "            new ActivityResultContracts.GetContent(), this::uploadSelectedSkin);\n"
 )
@@ -124,7 +125,12 @@ edit(
     "            if (account == null || account.isLocal() || !account.isMicrosoft || \"0\".equals(account.accessToken)) {\n"
     "                Toast.makeText(requireContext(), \"Sign in with your Microsoft account first\", Toast.LENGTH_LONG).show();\n"
     "            } else {\n"
-    "                skinPicker.launch(\"image/png\");\n"
+    "                new AlertDialog.Builder(requireContext())\n"
+    "                        .setTitle(\"Choose skin model\")\n"
+    "                        .setItems(new String[]{\"Classic (wide arms)\", \"Slim (narrow arms)\"}, (dialog, which) -> {\n"
+    "                            selectedSkinVariant = which == 0 ? \"classic\" : \"slim\";\n"
+    "                            skinPicker.launch(\"image/png\");\n"
+    "                        }).show();\n"
     "            }\n"
     "        });\n"
 )
@@ -166,7 +172,7 @@ edit(
                 connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
                 try (DataOutputStream out = new DataOutputStream(connection.getOutputStream())) {
                     out.writeBytes("--" + boundary + "\\r\\n");
-                    out.writeBytes("Content-Disposition: form-data; name=\\"variant\\"\\r\\n\\r\\nclassic\\r\\n");
+                    out.writeBytes("Content-Disposition: form-data; name=\\"variant\\"\\r\\n\\r\\n" + selectedSkinVariant + "\\r\\n");
                     out.writeBytes("--" + boundary + "\\r\\n");
                     out.writeBytes("Content-Disposition: form-data; name=\\"file\\"; filename=\\"skin.png\\"\\r\\n");
                     out.writeBytes("Content-Type: image/png\\r\\n\\r\\n");
