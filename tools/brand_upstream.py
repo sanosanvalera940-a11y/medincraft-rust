@@ -292,3 +292,74 @@ edit(base + "MainMenuFragment.java",
 edit(base + "MainMenuFragment.java",
      "else if (!hasOnlineProfile()) {",
      "else if (!hasOnlineProfile() && ((LauncherActivity) requireActivity()).getSelectedMinecraftAccount() == null) {")
+
+# MEDINCRAFT UI v2: native dashboard, independent of the upstream menu styling.
+res = ROOT / "app_pojavlauncher/src/main/res"
+drawable = res / "drawable"
+(drawable / "medin_card.xml").write_text("""<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+ <solid android:color="#192638"/><corners android:radius="22dp"/>
+ <stroke android:width="1dp" android:color="#30435A"/>
+</shape>""", encoding="utf-8")
+
+
+(drawable / "medin_action.xml").write_text("""<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+ <solid android:color="#20D8B5"/><corners android:radius="18dp"/>
+</shape>""", encoding="utf-8")
+(drawable / "medin_tile.xml").write_text("""<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+ <solid android:color="#223249"/><corners android:radius="14dp"/>
+</shape>""", encoding="utf-8")
+p = res / "layout/fragment_launcher.xml"
+s = p.read_text(encoding="utf-8")
+start = s.index(' <ScrollView ')
+end = s.index(' <com.kdt.mcgui.mcVersionSpinner', start)
+s = s[:start] + """
+ <ScrollView android:layout_width="0dp" android:layout_height="0dp"
+  android:fillViewport="true" android:clipToPadding="false"
+  app:layout_constraintTop_toTopOf="parent"
+  app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+  app:layout_constraintBottom_toTopOf="@id/mc_version_spinner">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:orientation="vertical" android:padding="20dp">
+   <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:text="MEDINCRAFT" android:textColor="#F3F8FF" android:textSize="32sp"
+    android:fontFamily="sans-serif-black" android:letterSpacing="0.04"/>
+   <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:text="JAVA  •  MOBILE EDITION" android:textColor="#20D8B5" android:textSize="12sp"
+    android:letterSpacing="0.14" android:layout_marginBottom="22dp"/>
+   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:background="@drawable/medin_card" android:padding="18dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+     android:text="ЦЕНТР ИГРЫ" android:textColor="#20D8B5" android:textSize="12sp" android:letterSpacing="0.12"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+     android:text="Твоя сборка" android:textColor="#F3F8FF" android:textSize="25sp" android:textStyle="bold"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+     android:text="Выбери версию ниже и запускай игру" android:textColor="#B6C7D9" android:textSize="14sp"/>
+   </LinearLayout>
+   <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:text="ИНСТРУМЕНТЫ" android:textColor="#B6C7D9" android:textSize="12sp"
+    android:letterSpacing="0.12" android:layout_marginTop="22dp" android:layout_marginBottom="8dp"/>
+""" + s[end:]
+# Replace the old menu rows with our own compact rounded controls.
+rows = ""
+for ident, label in [
+    ("skin_button", "Скины"), ("custom_control_button", "Управление"),
+    ("install_jar_button", "Установить мод"), ("open_files_button", "Папка игры"),
+    ("share_logs_button", "Журнал"), ("news_button", "Справка"),
+    ("discord_button", "Discord")]:
+    rows += f'''   <Button android:id="@+id/{ident}" android:layout_width="match_parent"
+    android:layout_height="52dp" android:layout_marginBottom="8dp"
+    android:background="@drawable/medin_tile" android:backgroundTint="@null"
+    android:text="{label}" android:textAllCaps="false" android:gravity="center_vertical|start"
+    android:paddingStart="18dp" android:textColor="#F3F8FF" android:textSize="16sp"/>
+'''
+rows += "  </LinearLayout>\n </ScrollView>\n"
+pos = s.index(' <com.kdt.mcgui.mcVersionSpinner')
+s = s[:pos] + rows + s[pos:]
+s = s.replace('android:background="#0B1424"', 'android:background="#0D1726"')
+s = s.replace('android:text="ИГРАТЬ" android:backgroundTint="#008F83"', 'android:text="ИГРАТЬ" android:background="@drawable/medin_action" android:backgroundTint="@null" android:textColor="#0D1726" android:textStyle="bold"')
+p.write_text(s, encoding="utf-8")
+# Match the surrounding account bar to the new dashboard.
+p = res / "layout/activity_pojav_launcher.xml"
+s = p.read_text(encoding="utf-8")
+s = s.replace('android:background="@android:color/transparent"', 'android:background="#0D1726"', 1)
+p.write_text(s, encoding="utf-8")
