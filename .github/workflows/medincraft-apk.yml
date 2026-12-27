@@ -6,6 +6,8 @@ on:
     branches: [ main ]
     paths:
       - '.github/workflows/medincraft-apk.yml'
+      - 'tools/**'
+      - '.gitmodules'
 
 permissions:
   contents: read
@@ -16,15 +18,9 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
-      - name: Checkout MEDINCRAFT project
-        uses: actions/checkout@v4
-
-      - name: Checkout Amethyst Android runtime
+      - name: Checkout MEDINCRAFT and its Android runtime
         uses: actions/checkout@v4
         with:
-          repository: AngelAuraMC/Amethyst-Android
-          ref: v3_openjdk
-          path: upstream
           submodules: recursive
 
       - name: Set up JDK 21
