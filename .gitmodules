@@ -1,0 +1,4 @@
+[submodule "upstream"]
+	path = upstream
+	url = https://github.com/AngelAuraMC/Amethyst-Android.git
+	branch = v3_openjdk
