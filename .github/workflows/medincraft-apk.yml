@@ -1,0 +1,83 @@
+name: MEDINCRAFT Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/medincraft-apk.yml'
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  build-medincraft:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout MEDINCRAFT project
+        uses: actions/checkout@v4
+
+      - name: Checkout Amethyst Android runtime
+        uses: actions/checkout@v4
+        with:
+          repository: AngelAuraMC/Amethyst-Android
+          ref: v3_openjdk
+          path: upstream
+          submodules: recursive
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download ARM Java 8 runtime component
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          workflow: build.yml
+          path: upstream/app_pojavlauncher/src/main/assets/components/jre
+          workflow_conclusion: completed
+          repo: AngelAuraMC/angelauramc-openjdk-build
+          branch: buildjre8
+          name: jre8-pojav
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+          gradle-version: '9.6.1'
+
+      - name: Apply MEDINCRAFT branding
+        working-directory: upstream
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('app_pojavlauncher/build.gradle')
+          s = p.read_text()
+          s = s.replace('applicationId "org.angelauramc.amethyst"', 'applicationId "com.medincraft.launcher"')
+          s = s.replace('"org.angelauramc.amethyst.debug"', '"com.medincraft.launcher.debug"')
+          s = s.replace('"org.angelauramc.amethyst.scoped.gamefolder.debug"', '"com.medincraft.launcher.scoped.gamefolder.debug"')
+          s = s.replace('"org.angelauramc.amethyst.scoped.controlfolder.debug"', '"com.medincraft.launcher.scoped.controlfolder.debug"')
+          s = s.replace('"Amethyst (Debug)"', '"MEDINCRAFT (Debug)"')
+          s = s.replace('"Amethyst"', '"MEDINCRAFT"')
+          p.write_text(s)
+          PY
+          mkdir -p out
+
+      - name: Build MEDINCRAFT debug APK
+        working-directory: upstream
+        run: |
+          ./scripts/languagelist_updater.sh
+          gradle :app_pojavlauncher:assembleDebug
+          cp app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk ../medincraft-debug.apk
+
+      - name: Upload MEDINCRAFT APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MEDINCRAFT-Android-debug
+          path: medincraft-debug.apk
+          if-no-files-found: error
+          retention-days: 30
