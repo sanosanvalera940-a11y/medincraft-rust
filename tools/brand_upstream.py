@@ -69,7 +69,6 @@ edit(
     "import android.graphics.Bitmap;\n"
     "import android.graphics.BitmapFactory;\n"
     "import android.net.Uri;\n"
-    "import android.widget.Toast;\n"
     "import androidx.activity.result.ActivityResultLauncher;\n"
     "import androidx.activity.result.contract.ActivityResultContracts;\n"
     "import net.kdt.pojavlaunch.LauncherActivity;\n"
@@ -77,6 +76,7 @@ edit(
     "import java.io.ByteArrayOutputStream;\n"
     "import java.io.DataOutputStream;\n"
     "import java.io.InputStream;\n"
+    "import java.io.IOException;\n"
     "import java.net.HttpURLConnection;\n"
     "import java.net.URL;\n"
 )
