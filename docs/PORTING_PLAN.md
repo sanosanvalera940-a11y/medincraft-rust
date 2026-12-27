@@ -1,39 +1,36 @@
-# MEDINCRAFT Android
+# MEDINCRAFT Android — implementation notes
 
-MEDINCRAFT is an Android launcher project intended to run **Minecraft: Java Edition** on-device. The goal is a branded launcher with in-app version installation, mod management, and skin selection.
+## Architecture
 
-## Technical direction
+MEDINCRAFT uses the open-source **Amethyst Android** launcher/runtime (successor to PojavLauncher) as a Git submodule at `upstream/`. This avoids attempting to reimplement Minecraft Java's ARM Java runtimes, LWJGL bridge, graphics translation, input/audio integration, version metadata and native dependencies from scratch.
 
-This project will use the open-source Android launcher/runtime stack from **PojavLauncher** as its compatibility foundation. Reimplementing the Java Edition engine from scratch is not the plan: the difficult parts are the ARM-compatible Java runtimes, LWJGL/OpenGL translation, audio/input bridges, version metadata, libraries, and native dependencies.
+The pinned upstream source is in `.gitmodules` and the `upstream` gitlink. Update it deliberately: review upstream changes, preserve LGPL-3.0 notices, then rebuild and test.
 
-Upstream references:
-- PojavLauncher Android source: https://github.com/PojavLauncherTeam/PojavLauncher
-- PojavLauncher successor (Amethyst Android): https://github.com/AngelAuraMC/Amethyst-Android
+## Current integration
 
-PojavLauncher was archived in September 2025. Before importing or redistributing upstream code, preserve its LGPL-3.0 notices and each dependency's license. The project must keep required source/notice availability and publish modifications to LGPL-covered components under the applicable license terms. Minecraft game files are not included; users must sign in with a Microsoft account and obtain game files through official services.
+- [x] Track the upstream Android source as a pinned Git submodule.
+- [x] Add a reproducible GitHub Actions Android debug APK workflow.
+- [x] Apply MEDINCRAFT application ID, app label and launcher icon during CI.
+- [x] Preserve upstream Microsoft sign-in, version installation, game launching, touch controls, renderer settings and supported mod-loader/modpack functionality.
+- [x] Add a native image picker and upload action for Minecraft Java skins using the signed-in Microsoft account's Minecraft Services access token.
+- [ ] Run and inspect the branded APK on physical Android devices.
+- [ ] Verify vanilla install/launch across supported versions and GPU renderers.
+- [ ] Exercise Fabric/Forge and modpack flows on compatible versions.
+- [ ] Add slim/classic skin model selection, skin preview and post-upload refresh.
+- [ ] Add release signing and publish a versioned GitHub Release after device testing.
 
-## Product requirements
+## Existing launcher capabilities inherited from upstream
 
-1. **Launcher home** — account status, selected game version, Java runtime, memory settings, Play button, download progress.
-2. **Version installer** — fetch Mojang's version manifest, show release/snapshot versions, download selected version metadata, client JAR, libraries, assets and required native runtime files into app-private storage.
-3. **Game launch** — invoke the Pojav-compatible launch/runtime layer with the selected version and user session; render inside the Android app.
-4. **Mods** — separate mod folders per game instance; install local JAR files and supported mod loaders (Fabric/Forge/Quilt/NeoForge where upstream runtime supports them); enable/disable/remove mods safely.
-5. **Skins** — account skin upload/change using the authenticated Minecraft profile service; show the active skin preview. Never ask the user to paste a Microsoft password into MEDINCRAFT.
-6. **Worlds and saves** — preserve standard Java Edition game directory structure and provide import/export.
-7. **Settings** — touch controls, key mapping, resolution, renderer, RAM allocation, Java runtime selection and logs.
+The upstream launcher contains the Java Edition runtime and launch pipeline, version/profile selection, Microsoft authentication, mod-loader installers and modpack support, file access, touch-control editor, renderer settings and logs. Availability of individual loaders depends on Minecraft version and upstream support. The skin action added by MEDINCRAFT uses the official `POST /minecraft/profile/skins` service endpoint and requires an authenticated online Microsoft account that owns the game.
 
-## Implementation stages
+## Build
 
-- [ ] Stage 0 — establish upstream source, licenses, reproducible Android build and ARM64 CI.
-- [ ] Stage 1 — replace the current JNI demo shell with the actual launcher/runtime project and make a debug APK build.
-- [ ] Stage 2 — version manifest, download/install pipeline, progress, cancellation and integrity checks.
-- [ ] Stage 3 — Microsoft authentication and launching an installed vanilla version.
-- [ ] Stage 4 — instances, mods and supported mod-loader installers.
-- [ ] Stage 5 — skin management, world management and polished MEDINCRAFT UI.
-- [ ] Stage 6 — performance, crash reporting, device compatibility and release signing.
+GitHub Actions workflow: `.github/workflows/medincraft-apk.yml`.
 
-## Current repository status
+It checks out the repository with recursive submodules, installs JDK 21 and Gradle, downloads the upstream ARM Java 8 runtime component, applies MEDINCRAFT customizations, builds `:app_pojavlauncher:assembleDebug`, and uploads `medincraft-debug.apk` as artifact `MEDINCRAFT-Android-debug`.
 
-The existing repository is only a small Kotlin + Rust JNI demonstration app. It does **not** yet contain PojavLauncher, a Java runtime, LWJGL, Minecraft assets, authentication, a version installer, or a working game launch pipeline. A successful build of the current shell is not a playable Minecraft APK.
+A successful CI build is not a substitute for real-device testing. The debug artifact is not a store-signed release.
 
-The next engineering step is to bring in and build the licensed upstream Android launcher/runtime source, then rebrand and modify it in small, build-tested commits. Do not replace the runtime with a fake screen or a custom block-game demo.
+## Licensing and distribution
+
+Amethyst Android is LGPL-3.0. Preserve the upstream license and notices, include corresponding source for modifications to LGPL-covered components, and review all bundled dependency licenses before redistribution. Minecraft's proprietary game files are not bundled; users must authenticate and obtain game files through official Minecraft services. Do not include Microsoft credentials or signing secrets in the repository.
