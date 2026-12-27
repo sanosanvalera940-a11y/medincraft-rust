@@ -363,3 +363,12 @@ p = res / "layout/activity_pojav_launcher.xml"
 s = p.read_text(encoding="utf-8")
 s = s.replace('android:background="@android:color/transparent"', 'android:background="#0D1726"', 1)
 p.write_text(s, encoding="utf-8")
+
+# Remove the upstream purple account progress line and match the dashboard.
+p = ROOT / "app_pojavlauncher/src/main/java/com/kdt/mcgui/mcAccountSpinner.java"
+s = p.read_text(encoding="utf-8")
+s = s.replace("setBackgroundColor(getResources().getColor(R.color.background_status_bar));",
+              "setBackgroundColor(0xff0d1726);")
+s = s.replace("mLoginBarPaint.setColor(getResources().getColor(R.color.minebutton_color));",
+              "mLoginBarPaint.setColor(0xff20d8b5);")
+p.write_text(s, encoding="utf-8")
