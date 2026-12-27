@@ -273,3 +273,22 @@ layout.write_text("""<?xml version="1.0" encoding="utf-8"?>
   app:layout_constraintBottom_toBottomOf="parent"/>
 </androidx.constraintlayout.widget.ConstraintLayout>
 """, encoding="utf-8")
+
+# Enable the existing local profile flow without requiring a Microsoft login.
+base = "app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/"
+edit(base + "SelectAuthFragment.java",
+     "hasNoOnlineProfileDialog(requireActivity(), () -> Tools.swapFragment(requireActivity(), LocalLoginFragment.class, LocalLoginFragment.TAG, null))",
+     "Tools.swapFragment(requireActivity(), LocalLoginFragment.class, LocalLoginFragment.TAG, null)")
+edit(base + "LocalLoginFragment.java",
+     """        if (!hasOnlineProfile()){
+            Tools.swapFragment(requireActivity(), MainMenuFragment.class, MainMenuFragment.TAG, null);
+        }
+""",
+     "        // Local profiles do not require an online account.\n")
+# Permit local profiles to access the game folder and compatible mod installer.
+edit(base + "MainMenuFragment.java",
+     "if (hasOnlineProfile()) {",
+     "if (hasOnlineProfile() || (\u0028LauncherActivity) requireActivity()).getSelectedMinecraftAccount() != null) {")
+edit(base + "MainMenuFragment.java",
+     "else if (!hasOnlineProfile()) {",
+     "else if (!hasOnlineProfile() && ((LauncherActivity) requireActivity()).getSelectedMinecraftAccount() == null) {")
