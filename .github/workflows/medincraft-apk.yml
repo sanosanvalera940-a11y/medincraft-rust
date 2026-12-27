@@ -49,22 +49,9 @@ jobs:
           validate-wrappers: false
           gradle-version: '9.6.1'
 
-      - name: Apply MEDINCRAFT branding
-        working-directory: upstream
-        shell: bash
+      - name: Apply MEDINCRAFT branding and skin feature
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('app_pojavlauncher/build.gradle')
-          s = p.read_text()
-          s = s.replace('applicationId "org.angelauramc.amethyst"', 'applicationId "com.medincraft.launcher"')
-          s = s.replace('"org.angelauramc.amethyst.debug"', '"com.medincraft.launcher.debug"')
-          s = s.replace('"org.angelauramc.amethyst.scoped.gamefolder.debug"', '"com.medincraft.launcher.scoped.gamefolder.debug"')
-          s = s.replace('"org.angelauramc.amethyst.scoped.controlfolder.debug"', '"com.medincraft.launcher.scoped.controlfolder.debug"')
-          s = s.replace('"Amethyst (Debug)"', '"MEDINCRAFT (Debug)"')
-          s = s.replace('"Amethyst"', '"MEDINCRAFT"')
-          p.write_text(s)
-          PY
+          python3 tools/brand_upstream.py
           mkdir -p out
 
       - name: Build MEDINCRAFT debug APK
