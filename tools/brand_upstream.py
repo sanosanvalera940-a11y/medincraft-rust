@@ -26,6 +26,24 @@ s = s.replace('"Amethyst (Debug)"', '"MEDINCRAFT (Debug)"')
 s = s.replace('"Amethyst"', '"MEDINCRAFT"')
 p.write_text(s, encoding="utf-8")
 
+# Replace the upstream launcher icon with a compact MEDINCRAFT mark.
+icon = ROOT / "app_pojavlauncher/src/main/res/drawable/medincraft_launcher_icon.xml"
+icon.parent.mkdir(parents=True, exist_ok=True)
+icon.write_text("""<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0B1424" android:pathData="M0,0h108v108h-108z"/>
+    <path android:fillColor="#00E5CC"
+        android:pathData="M18,79V29h13l23,28 23,-28h13v50H76V49L54,76 32,49v30z"/>
+</vector>
+""", encoding="utf-8")
+edit(
+    "app_pojavlauncher/src/main/AndroidManifest.xml",
+    'android:icon="@mipmap/ic_launcher"\n        android:roundIcon="@mipmap/ic_launcher_round"',
+    'android:icon="@drawable/medincraft_launcher_icon"\n        android:roundIcon="@drawable/medincraft_launcher_icon"'
+)
+
 # Expose the currently selected Microsoft account to the skin uploader.
 edit(
     "app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/LauncherActivity.java",
