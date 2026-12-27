@@ -70,13 +70,17 @@ edit(
 \t\t\t<com.kdt.mcgui.LauncherMenuButton
 \t\t\t\tandroid:id="@+id/share_logs_button"'''
 )
-# Reposition the following rows after the inserted skin button.
+# Place the existing share-logs row below the new skin row.
 p = ROOT / "app_pojavlauncher/src/main/res/layout/fragment_launcher.xml"
 s = p.read_text(encoding="utf-8")
-s = s.replace('app:layout_constraintTop_toBottomOf="@id/install_jar_button" />\n\n\t\t\t<com.kdt.mcgui.LauncherMenuButton\n\t\t\t\tandroid:id="@+id/open_files_button"',
-              'app:layout_constraintTop_toBottomOf="@id/skin_button" />\n\n\t\t\t<com.kdt.mcgui.LauncherMenuButton\n\t\t\t\tandroid:id="@+id/open_files_button"', 1)
-s = s.replace('app:layout_constraintTop_toBottomOf="@id/share_logs_button" />',
-              'app:layout_constraintTop_toBottomOf="@id/share_logs_button" />', 1)
+share_pos = s.index('android:id="@+id/share_logs_button"')
+share_end = s.index('/>', share_pos)
+share_block = s[share_pos:share_end]
+share_block = share_block.replace(
+    'app:layout_constraintTop_toBottomOf="@id/install_jar_button"',
+    'app:layout_constraintTop_toBottomOf="@id/skin_button"'
+)
+s = s[:share_pos] + share_block + s[share_end:]
 p.write_text(s, encoding="utf-8")
 
 # Wire file selection and official Minecraft Services skin upload.
